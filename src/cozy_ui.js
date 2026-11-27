@@ -72,3 +72,28 @@ setInterval(()=>{if(!CZ_SP.ok)return;czSongSetup();if(!CZ_SP.routed&&!czSongRout
  if(CZ_SP.mix>=.999){if(!A.paused)A.pause()}else if(A.paused&&CZ_SP.unlocked)A.play().catch(()=>{});
  if(CZ_SP.mix>0){if(Bm.paused&&CZ_SP.unlocked){if(!Bm.src.endsWith(CZ_SONGS.boss.src)){Bm.preload='auto';Bm.src=CZ_SONGS.boss.src}if(CZ_SP.restartB){Bm.currentTime=0;CZ_SP.restartB=false}Bm.play().catch(()=>{})}}
  else if(!Bm.paused){Bm.pause();CZ_SP.restartB=true}},250);
+
+// ===================== TITLE: extra buttons in one Options menu =====================
+// Continue and New Game stay as big buttons. Everything else (Daily Challenge, Full screen, Play online,
+// Save to cloud, and anything added later) moves into a single "⚙️ Options ▾" drop-up list.
+(()=>{const tb=$('#titleBtns');if(!tb)return;
+ const wrap=document.createElement('div');wrap.id='titleMore';
+ wrap.innerHTML='<button id="btnTitleMore" type="button" aria-haspopup="true" aria-expanded="false">⚙️ Options ▾</button><div id="titleMoreList" role="menu"></div>';
+ tb.appendChild(wrap);const btn=wrap.firstChild,list=wrap.lastChild;
+ const set=o=>{wrap.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+ btn.onclick=e=>{e.stopPropagation();set(!wrap.classList.contains('open'))};
+ list.addEventListener('click',()=>setTimeout(()=>set(false),0));
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target))set(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)},true);
+ const keep=b=>b.id==='btnCont'||/showNew/.test(b.getAttribute('onclick')||'');
+ const tidy=()=>{for(const b of [...tb.children])if(b.tagName==='BUTTON'&&!keep(b)){b.setAttribute('role','menuitem');list.appendChild(b)}
+  if(wrap!==tb.lastElementChild)tb.appendChild(wrap)};
+ tidy();new MutationObserver(tidy).observe(tb,{childList:true});
+ const st=document.createElement('style');st.textContent=`
+#titleMore{position:relative;display:flex}#titleMore>#btnTitleMore{flex:1}
+#titleMoreList{display:none;position:absolute;bottom:calc(100% + 6px);right:0;min-width:100%;width:max-content;max-width:min(92vw,320px);flex-direction:column;gap:4px;padding:6px;background:#2a1a12;border:2px solid #e8c88a;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:20}
+#titleMore.open #titleMoreList{display:flex}
+#titleMoreList button{width:100%;margin:0;text-align:left;white-space:nowrap}
+#titleMoreList button[style*="display: none"]{display:none}
+body.touch #titleBtns #titleMoreList button{font-size:13px;padding:9px 10px}
+body.touch #titleBtns{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}`;document.head.appendChild(st)})();
