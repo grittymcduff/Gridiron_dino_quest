@@ -5046,6 +5046,36 @@ setInterval(()=>{if(!CZ_SP.ok)return;czSongSetup();if(!CZ_SP.routed&&!czSongRout
 body.touch #titleBtns #titleMoreList button{font-size:13px;padding:9px 10px}
 body.touch #titleBtns{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}`;document.head.appendChild(st)})();
 
+// ===================== TOUCH PAD: out of the way, and a floating joystick =====================
+// With the phone sideways, the A / B / ☰ buttons float over the screen and covered answer boxes in battles,
+// the house tabs and shop prices. Those screens are all tap-to-use, so the pad hides while they're open.
+setInterval(()=>{const sh=$('#shop'),hide=state==='battle'||state==='house'||(sh&&!sh.classList.contains('hidden'));
+ document.body.classList.toggle('czNoPad',!!hide)},150);
+// Floating joystick: put your thumb down anywhere on the left half of the map and the stick appears under it.
+// A quick tap still does tap-to-move (the map ignores drags over 12px, and the stick ignores tiny wiggles).
+(()=>{const cvs=document.getElementById('cv');if(!cvs)return;
+ let pid=null,ox=0,oy=0,cur=null;const fs=document.createElement('div');fs.id='czFStick';fs.innerHTML='<div class="czFKnob"></div>';document.body.appendChild(fs);
+ const st=()=>fs,kn=()=>fs.firstChild;
+ const setCur=d=>{if(d===cur)return;if(cur)setDir(cur,0);cur=d;if(d)setDir(d,1)};
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;setCur(null);const s=st();if(s){s.classList.remove('czFloat');kn().style.transform='';document.body.classList.remove('czFloating')}};
+ cvs.addEventListener('pointerdown',e=>{if(pid!==null||!document.body.classList.contains('touch')||state!=='world'||e.pointerType==='mouse')return;
+  if(e.clientX>innerWidth*.5)return;const s=st();if(!s)return;pid=e.pointerId;ox=e.clientX;oy=e.clientY;
+  try{cvs.setPointerCapture(pid)}catch(_){}
+  s.classList.add('czFloat');document.body.classList.add('czFloating');s.style.left=ox+'px';s.style.top=oy+'px'});
+ cvs.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const s=st();if(state!=='world'){end(e);return}
+  const R=s.offsetWidth*.36;let dx=e.clientX-ox,dy=e.clientY-oy;const m=Math.hypot(dx,dy);
+  // drag past the edge and the stick follows your thumb
+  if(m>R*1.6){const k=(m-R*1.6)/m;ox+=dx*k;oy+=dy*k;s.style.left=ox+'px';s.style.top=oy+'px';dx=e.clientX-ox;dy=e.clientY-oy}
+  const mm=Math.hypot(dx,dy),c=Math.min(1,R/mm||0);kn().style.transform=`translate(${dx*c}px,${dy*c}px)`;
+  if(mm<s.offsetWidth*.12)setCur(null);else setCur(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cvs.addEventListener(ev,end));
+ const sty=document.createElement('style');sty.textContent=`
+body.touch.czNoPad:not(.portrait) #touch{display:none}
+#czFStick{display:none;position:fixed;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;z-index:30;pointer-events:none;opacity:.8;background:radial-gradient(circle,rgba(59,47,92,.35) 0,rgba(59,47,92,.6) 70%);border:3px solid #0b0816;box-shadow:inset 0 0 0 6px rgba(255,255,255,.08)}
+#czFStick.czFloat{display:block}
+#czFStick .czFKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6a5a9a,#3b2f5c);border:3px solid #0b0816}
+body.czFloating #stick{opacity:.25}`;document.head.appendChild(sty)})();
+
 // ===================== NEW QUESTION TYPES =====================
 // "pick" questions: choose every right answer (the question says how many). "order" questions: tap the answers
 // in the right order. Both count as one question (all right = correct). They show up in challenges, Film Room
