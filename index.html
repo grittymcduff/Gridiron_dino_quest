@@ -1457,7 +1457,7 @@ function bindClick(){let down=null,multi=0;
  $('#dialog').addEventListener('click',e=>{if(e.target.closest('button'))return;if(state==='dialog')press('A')})}
 function startPlayer(){route=null;player.x=player.tx=S.x;player.y=player.ty=S.y;player.dir=S.dir||'down';player.prog=0;player.moving=false;player.px=S.x*16;player.py=S.y*16;folReset()}
 function updateWorld(){
- if(excl>0){route=null;excl--;if(excl===0)beginWild();return}
+ if(excl>0){route=null;if(state!=='world')return;excl--;if(excl===0)beginWild();return}
  const p=player;
  if(p.moving){p.prog+=p.spd;p.anim+=p.spd/1.6;if(p.prog>=16){p.prog=0;p.moving=false;p.x=p.tx;p.y=p.ty;onStep()}}
  if(!p.moving&&state==='world'){if(curDir())route=null;else if(route)routeStep();}
@@ -1489,7 +1489,7 @@ function onStep(){
  if(R()<rate){excl=30;SFX.encounter()}
 }
 function facing(){return[player.x+DX[player.dir],player.y+DY[player.dir]]}
-function interact(){if(player.moving)return;
+function interact(){if(player.moving||excl>0)return;
  const[fx,fy]=facing();if(!inb(fx,fy))return;
  if(folVisible()&&fol.x===fx&&fol.y===fy){const d=teamLead();SFX.blip();dialog([`${d.nick}: ${pick(['Rawr! 🦖','Grrrawr! Let\'s go find more dinos!','*happy tail wag*','RAWR! (That means "go team!")','*sniffs your football curiously*'])}`,`${d.nick} (${FAMN[d.fam]}, Lv ${d.lv}) gives your team ${perkText(d)}.`]);return}
  const n=npcs.find(n=>n.x===fx&&n.y===fy&&!n.moving);if(n){talk(n);return}
