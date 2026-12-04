@@ -8,6 +8,8 @@
   if(!/\.github\.io$/.test(location.hostname))return;
   var q=location.search;
   if(/[?&]stay=1/.test(q))return;
+  // a home-screen app keeps its own saves, so leave it where it is
+  try{if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)return}catch(e){}
   if(/access_token=|refresh_token=|[?&]code=|error_description=/.test(location.hash+q))return; // let a sign-in finish
   // safety net: if something keeps sending this tab back here, stop forwarding and just show the game
   try{var now=Date.now(),hops=JSON.parse(sessionStorage.getItem('pla_hops')||'[]').filter(function(t){return now-t<10000});
