@@ -2,7 +2,9 @@
 
 A Pokémon-style pixel-art RPG where you challenge dinosaurs by answering NFL trivia.
 
-**Play:** https://grittymcduff.github.io/Gridiron_dino_quest/
+**Play:** https://dino.pixellabarcade.com/
+
+The game is served from pixellabarcade.com by a Cloudflare Worker that reads this repo's GitHub Pages site, so pushing here still publishes it. The old github.io address now carries a player's saves to the new address (the first script in `src/shell.html`); add `?stay=1` to the old address to skip that while testing.
 
 ## How the code is organized
 
@@ -55,7 +57,7 @@ The other seven reuse the Touchdown referee with new arm poses drawn in the art'
 
 ## Stats (GoatCounter)
 
-Anonymous, cookie-free event counts go to [grittymcduff.goatcounter.com](https://grittymcduff.goatcounter.com) from the GitHub Pages site only (`track()` in `src/game.js`). Only event names are sent. A small per-browser note (`localStorage` key `bradyDinoQuest_stats`, separate from the save) decides which events to send; it never leaves the device.
+Anonymous, cookie-free event counts go to [grittymcduff.goatcounter.com](https://grittymcduff.goatcounter.com) from dino.pixellabarcade.com only (`track()` in `src/game.js`; page views keep the old `/Gridiron_dino_quest/` path so counts continue). Only event names are sent. A small per-browser note (`localStorage` key `bradyDinoQuest_stats`, separate from the save) decides which events to send; it never leaves the device.
 
 | Event | Fires | Use it for |
 |---|---|---|

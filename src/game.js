@@ -24,7 +24,7 @@ function makeNoise(seed){const r=mulberry32(seed);const P=new Float32Array(65536
 // Counts anonymous game milestones on the GitHub Pages site only (no cookies, no personal data).
 // Only event names are sent (e.g. "event/funnel-3-first-win"): never names, saves, answers or IDs.
 // Events wait in a queue until GoatCounter's script has loaded, so early events (like the visit on boot) aren't lost.
-const GC_ON=/\.github\.io$/.test(location.hostname);let gcQ=[],gcTries=0,gcWait=false;
+const GC_ON=location.hostname==='dino.pixellabarcade.com'&&!window.__plaLeaving;let gcQ=[],gcTries=0,gcWait=false;
 function gcFlush(){gcWait=false;if(window.goatcounter&&goatcounter.count){const q=gcQ;gcQ=[];gcTries=0;q.forEach(n=>{try{goatcounter.count({path:'event/'+n,title:n,event:true})}catch(e){}});return}
  if(++gcTries>60){gcQ=[];return}gcWait=true;setTimeout(gcFlush,500)}
 function track(name){if(!GC_ON)return;gcQ.push(name);if(!gcWait)gcFlush()}
@@ -1587,7 +1587,7 @@ setInterval(musicTick,40);
 ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{const a=ac();if(a&&a.state==='suspended')a.resume().catch(()=>{});musOut()},{passive:true}));
 
 // ---------------- DAILY CHALLENGE ----------------
-const DAILY_KEY='bdq_daily_v1',DAILY_LAUNCH=Date.UTC(2026,10,21),DAILY_SECS=20,PLAY_URL='https://grittymcduff.github.io/Gridiron_dino_quest/';
+const DAILY_KEY='bdq_daily_v1',DAILY_LAUNCH=Date.UTC(2026,10,21),DAILY_SECS=20,PLAY_URL='https://dino.pixellabarcade.com/';
 function loadDaily(){try{return JSON.parse(localStorage.getItem(DAILY_KEY))||{days:{},streak:0,best:0}}catch(e){return{days:{},streak:0,best:0}}}
 function saveDaily(d){try{localStorage.setItem(DAILY_KEY,JSON.stringify(d))}catch(e){}}
 const dStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

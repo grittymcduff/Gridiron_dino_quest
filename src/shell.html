@@ -1,5 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<script>
+/* Moved to pixellabarcade.com: at the old github.io address, carry this game's saves to the new
+   address and continue there. Add ?stay=1 to the old address to skip this (for testing). */
+(function(){
+  var NEW='https://dino.pixellabarcade.com', KEYS=/^(bradyDinoQuest|bdq_|dq_|dinoCozy)/, BASE='/Gridiron_dino_quest';
+  if(!/\.github\.io$/.test(location.hostname))return;
+  var q=location.search;
+  if(/[?&]stay=1/.test(q))return;
+  if(/access_token=|refresh_token=|[?&]code=|error_description=/.test(location.hash+q))return; // let a sign-in finish
+  var m=/[?&]to=([^&]*)/.exec(q), to=m?decodeURIComponent(m[1]):(location.pathname.slice(BASE.length)||'/')+q.replace(/[?&]pull=1/,'');
+  if(to.charAt(0)!=='/'||to.charAt(1)==='/')to='/';
+  var d={},n=0;
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(KEYS.test(k)){d[k]=localStorage.getItem(k);n++}}}catch(e){}
+  function go(p){location.replace(NEW+'/__move?to='+encodeURIComponent(to)+(p?'#'+p:''))}
+  try{document.documentElement.style.visibility='hidden'}catch(e){}
+  if(!n)return go('');
+  var json=JSON.stringify(d);
+  function b64(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function plain(){go('j.'+b64(new TextEncoder().encode(json)))}
+  if(window.CompressionStream&&window.Response&&window.Blob){
+    new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+      .then(function(b){go('g.'+b64(new Uint8Array(b)))},plain);
+  }else plain();
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dino Quest"><meta name="theme-color" content="#100b1e">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Brady's Gridiron Dino Quest</title>
@@ -236,6 +261,7 @@ body.touch:not(.portrait) #touch{position:fixed;left:0;right:0;bottom:10px;max-w
 </div>
 <script>/*QUESTIONS*/</script>
 <script>/*GAME*/</script>
-<!-- GoatCounter visitor stats: loaded only on the GitHub Pages site -->
-<script>if(/\.github\.io$/.test(location.hostname)){var gc=document.createElement('script');gc.async=true;gc.dataset.goatcounter='https://grittymcduff.goatcounter.com/count';gc.src='https://gc.zgo.at/count.js';document.body.appendChild(gc)}</script>
+<!-- GoatCounter visitor stats: loaded only on dino.pixellabarcade.com. Page views keep the old
+     /Gridiron_dino_quest/ path so the counts continue from the github.io days. -->
+<script>if(location.hostname==='dino.pixellabarcade.com'&&!window.__plaLeaving){window.goatcounter={path:function(p){return '/Gridiron_dino_quest'+p}};var gc=document.createElement('script');gc.async=true;gc.dataset.goatcounter='https://grittymcduff.goatcounter.com/count';gc.src='https://gc.zgo.at/count.js';document.body.appendChild(gc)}</script>
 </body></html>
